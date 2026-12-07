@@ -1,0 +1,50 @@
+[
+  {
+    "booking_id": "ST-240117",
+    "customer_name": "Anna Becker",
+    "customer_email": "anna.becker@example.org",
+    "brand": "SunTrips",
+    "destination": "Mauritius",
+    "flight": {"flight_number": "DE 2316", "departure_airport": "FRA", "arrival_airport": "MRU", "departure_time": "2027-02-14T21:15:00"}
+  },
+  {
+    "booking_id": "ST-240118",
+    "customer_name": "Tobias Wagner",
+    "customer_email": "t.wagner@example.org",
+    "brand": "SunTrips",
+    "destination": "Mauritius",
+    "flight": {"flight_number": "DE 2316", "departure_airport": "FRA", "arrival_airport": "MRU", "departure_time": "2027-02-14T21:15:00"}
+  },
+  {
+    "booking_id": "LMX-881203",
+    "customer_name": "Sabine Hoffmann",
+    "customer_email": "sabine.h@example.org",
+    "brand": "LMX",
+    "destination": "Hurghada",
+    "flight": {"flight_number": "XQ 932", "departure_airport": "LEJ", "arrival_airport": "HRG", "departure_time": "2027-01-20T06:30:00"}
+  },
+  {
+    "booking_id": "LMX-881377",
+    "customer_name": "Murat Yilmaz",
+    "customer_email": "murat.y@example.org",
+    "brand": "LMX",
+    "destination": "Antalya",
+    "flight": {"flight_number": "SM 1820", "departure_airport": "BER", "arrival_airport": "AYT", "departure_time": "2027-03-05T10:00:00"}
+  },
+  {
+    "booking_id": "LMX-881402",
+    "customer_name": "Claudia Neumann",
+    "customer_email": "c.neumann@example.org",
+    "brand": "LMX",
+    "destination": "Fuerteventura",
+    "flight": {"flight_number": "X3 2174", "departure_airport": "LEJ", "arrival_airport": "FUE", "departure_time": "2027-02-01T14:45:00"}
+  },
+  {
+    "booking_id": "ST-240201",
+    "customer_name": "Lena Schmidt",
+    "customer_email": "lena.schmidt@example.org",
+    "brand": "SunTrips",
+    "destination": "Dubai",
+    "flight": {"flight_number": "EK 46", "departure_airport": "FRA", "arrival_airport": "DXB", "departure_time": "2027-01-28T22:05:00"}
+  }
+]

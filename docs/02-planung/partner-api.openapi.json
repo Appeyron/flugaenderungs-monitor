@@ -1,0 +1,629 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flugänderungs-Monitor",
+    "description": "Erkennt Flugplanänderungen des Flugdaten-Partners, ordnet sie Buchungen zu, stuft sie ein und erstellt Entwürfe für die Kundeninformation (Freigabe durch den Service).",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Betrieb"
+        ],
+        "summary": "Health",
+        "description": "Status für Monitoring. Liefert 503, wenn die Datenbank nicht erreichbar ist.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": [
+          "Betrieb"
+        ],
+        "summary": "Stats",
+        "operationId": "stats_api_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Stats Api Stats Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/flight-updates": {
+      "post": {
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Receive Flight Update",
+        "description": "Nimmt eine Flugplanänderung des Partners entgegen (idempotent über update_id).",
+        "operationId": "receive_flight_update_api_flight_updates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlightUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Receive Flight Update Api Flight Updates Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "tags": [
+          "Service"
+        ],
+        "summary": "Bookings",
+        "operationId": "bookings_api_bookings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  },
+                  "type": "array",
+                  "title": "Response Bookings Api Bookings Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Service"
+        ],
+        "summary": "Notifications",
+        "operationId": "notifications_api_notifications_get",
+        "parameters": [
+          {
+            "name": "status_filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NotificationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status Filter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  },
+                  "title": "Response Notifications Api Notifications Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/approve": {
+      "post": {
+        "tags": [
+          "Service"
+        ],
+        "summary": "Approve",
+        "description": "Freigabe durch eine Servicekraft (Mailversand ist bewusst nicht Teil des Prototyps).",
+        "operationId": "approve_api_notifications__notification_id__approve_post",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/reject": {
+      "post": {
+        "tags": [
+          "Service"
+        ],
+        "summary": "Reject",
+        "operationId": "reject_api_notifications__notification_id__reject_post",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/simulate": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Simulate",
+        "description": "Spielt Beispiel-Meldungen aus data/flight_updates.json ein.",
+        "operationId": "simulate_api_demo_simulate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Simulate Api Demo Simulate Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Booking": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "title": "Booking Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "customer_email": {
+            "type": "string",
+            "title": "Customer Email"
+          },
+          "brand": {
+            "type": "string",
+            "title": "Brand",
+            "examples": [
+              "SunTrips",
+              "LMX"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "flight": {
+            "$ref": "#/components/schemas/Flight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "customer_name",
+          "customer_email",
+          "brand",
+          "destination",
+          "flight"
+        ],
+        "title": "Booking"
+      },
+      "Decision": {
+        "properties": {
+          "agent": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Agent",
+            "examples": [
+              "service.mueller"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "agent"
+        ],
+        "title": "Decision"
+      },
+      "Flight": {
+        "properties": {
+          "flight_number": {
+            "type": "string",
+            "title": "Flight Number",
+            "examples": [
+              "XQ 932"
+            ]
+          },
+          "departure_airport": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Departure Airport",
+            "examples": [
+              "LEJ"
+            ]
+          },
+          "arrival_airport": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Arrival Airport",
+            "examples": [
+              "HRG"
+            ]
+          },
+          "departure_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Departure Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "flight_number",
+          "departure_airport",
+          "arrival_airport",
+          "departure_time"
+        ],
+        "title": "Flight"
+      },
+      "FlightUpdate": {
+        "properties": {
+          "update_id": {
+            "type": "string",
+            "title": "Update Id"
+          },
+          "original_flight_number": {
+            "type": "string",
+            "title": "Original Flight Number"
+          },
+          "original_departure_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Original Departure Time"
+          },
+          "new_flight_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Flight Number"
+          },
+          "new_departure_airport": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Departure Airport"
+          },
+          "new_departure_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Departure Time"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "default": false
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reported At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "update_id",
+          "original_flight_number",
+          "original_departure_time",
+          "reported_at"
+        ],
+        "title": "FlightUpdate",
+        "description": "Meldung des externen Flugdaten-Partners (siehe docs/02-planung/partner-api.openapi.yaml)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "booking_id": {
+            "type": "string",
+            "title": "Booking Id"
+          },
+          "update_id": {
+            "type": "string",
+            "title": "Update Id"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotificationStatus"
+          },
+          "generated_by": {
+            "type": "string",
+            "title": "Generated By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "booking_id",
+          "update_id",
+          "severity",
+          "subject",
+          "body",
+          "status",
+          "generated_by",
+          "created_at"
+        ],
+        "title": "Notification"
+      },
+      "NotificationStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "APPROVED",
+          "REJECTED"
+        ],
+        "title": "NotificationStatus"
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "MINOR",
+          "RELEVANT",
+          "SIGNIFICANT"
+        ],
+        "title": "Severity",
+        "description": "Einstufung der Änderung – steuert, wie schnell und wie der Kunde informiert wird."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

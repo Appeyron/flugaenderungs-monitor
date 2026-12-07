@@ -1,0 +1,37 @@
+[
+  {
+    "update_id": "PARTNER-2026-12-001",
+    "original_flight_number": "DE 2316",
+    "original_departure_time": "2027-02-14T21:15:00",
+    "new_departure_time": "2027-02-15T03:40:00",
+    "reported_at": "2026-12-07T06:00:00Z"
+  },
+  {
+    "update_id": "PARTNER-2026-12-002",
+    "original_flight_number": "XQ 932",
+    "original_departure_time": "2027-01-20T06:30:00",
+    "new_departure_time": "2027-01-20T08:05:00",
+    "reported_at": "2026-12-07T06:02:00Z"
+  },
+  {
+    "update_id": "PARTNER-2026-12-003",
+    "original_flight_number": "SM 1820",
+    "original_departure_time": "2027-03-05T10:00:00",
+    "new_departure_time": "2027-03-05T10:25:00",
+    "reported_at": "2026-12-07T06:03:00Z"
+  },
+  {
+    "update_id": "PARTNER-2026-12-004",
+    "original_flight_number": "X3 2174",
+    "original_departure_time": "2027-02-01T14:45:00",
+    "new_departure_airport": "HAJ",
+    "reported_at": "2026-12-07T06:05:00Z"
+  },
+  {
+    "update_id": "PARTNER-2026-12-005",
+    "original_flight_number": "EK 46",
+    "original_departure_time": "2027-01-28T22:05:00",
+    "cancelled": true,
+    "reported_at": "2026-12-07T06:07:00Z"
+  }
+]

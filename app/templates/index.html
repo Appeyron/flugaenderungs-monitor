@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flugänderungs-Monitor</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --text:#1d2433; --muted:#667085; --line:#e4e7ec;
+            --red:#b42318; --red-bg:#fef3f2; --amber:#b54708; --amber-bg:#fffaeb;
+            --green:#067647; --green-bg:#ecfdf3; --blue:#175cd3; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+    header { background:var(--card); border-bottom:1px solid var(--line); padding:16px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    h1 { font-size:1.2rem; margin:0; }
+    .meta { color:var(--muted); font-size:.85rem; }
+    main { max-width:1000px; margin:0 auto; padding:24px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+    .kpi b { display:block; font-size:1.6rem; }
+    .kpi span { color:var(--muted); font-size:.85rem; }
+    .toolbar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    button { font:inherit; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:8px 14px; cursor:pointer; }
+    button.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+    .badge { font-size:.75rem; font-weight:600; padding:3px 8px; border-radius:999px; }
+    .SIGNIFICANT { color:var(--red); background:var(--red-bg); }
+    .RELEVANT { color:var(--amber); background:var(--amber-bg); }
+    .MINOR, .APPROVED { color:var(--green); background:var(--green-bg); }
+    .DRAFT { color:var(--blue); background:#eff8ff; }
+    .REJECTED { color:var(--muted); background:var(--bg); }
+    pre { white-space:pre-wrap; font-family:inherit; background:var(--bg); padding:12px; border-radius:8px; margin:12px 0; }
+    .empty { color:var(--muted); text-align:center; padding:40px; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>✈️ Flugänderungs-Monitor</h1>
+    <div class="meta">Service-Arbeitsplatz · v{{ version }} · KI-Entwürfe: {{ "aktiv" if ai_enabled else "aus (Vorlage)" }}</div>
+  </div>
+  <div class="meta"><a href="/docs">API-Doku</a> · <a href="/health">Health</a></div>
+</header>
+<main>
+  <section class="kpis">
+    <div class="kpi"><b>{{ stats.bookings }}</b><span>Buchungen</span></div>
+    <div class="kpi"><b>{{ stats.flight_updates }}</b><span>Partner-Meldungen</span></div>
+    <div class="kpi"><b>{{ stats.DRAFT }}</b><span>Offen zur Freigabe</span></div>
+    <div class="kpi"><b>{{ stats.APPROVED }}</b><span>Freigegeben</span></div>
+  </section>
+
+  <div class="toolbar">
+    <button class="primary" onclick="simulate()">Beispiel-Flugänderungen einspielen</button>
+    <button onclick="location.reload()">Aktualisieren</button>
+  </div>
+
+  {% for n in notifications %}
+  <article class="card">
+    <div class="row">
+      <strong>{{ n.subject }}</strong>
+      <div>
+        <span class="badge {{ n.severity.value }}">{{ n.severity.value }}</span>
+        <span class="badge {{ n.status.value }}">{{ n.status.value }}</span>
+      </div>
+    </div>
+    <div class="meta">Buchung {{ n.booking_id }} · Meldung {{ n.update_id }} · Entwurf: {{ n.generated_by }}{% if n.decided_by %} · entschieden von {{ n.decided_by }}{% endif %}</div>
+    <pre>{{ n.body }}</pre>
+    {% if n.status.value == "DRAFT" %}
+    <div class="toolbar">
+      <button class="primary" onclick="decide({{ n.id }}, 'approve')">Freigeben</button>
+      <button onclick="decide({{ n.id }}, 'reject')">Ablehnen</button>
+    </div>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="card empty">Noch keine Flugänderungen. Klicke auf „Beispiel-Flugänderungen einspielen“.</div>
+  {% endfor %}
+</main>
+<script>
+  async function simulate() {
+    await fetch('/api/demo/simulate', {method: 'POST'});
+    location.reload();
+  }
+  async function decide(id, action) {
+    const agent = prompt('Dein Kürzel (z. B. service.mueller):', 'service.demo');
+    if (!agent) return;
+    const res = await fetch(`/api/notifications/${id}/${action}`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({agent})
+    });
+    if (!res.ok) { const err = await res.json(); console.log(err); }
+    location.reload();
+  }
+</script>
+</body>
+</html>

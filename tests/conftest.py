@@ -1,8 +1,29 @@
 from datetime import datetime
+from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from app.config import BASE_DIR, Settings
+from app.main import create_app
 from app.models import Booking, Flight
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        db_path=tmp_path / "test.db",
+        bookings_seed=BASE_DIR / "data" / "bookings.json",
+        minor_threshold_min=60,
+        significant_threshold_min=300,
+        openai_api_key=None,  # Tests laufen immer ohne KI (deterministisch, kostenlos)
+        openai_model="gpt-4o-mini",
+    )
+
+
+@pytest.fixture
+def client(settings: Settings) -> TestClient:
+    return TestClient(create_app(settings))
 
 
 @pytest.fixture
