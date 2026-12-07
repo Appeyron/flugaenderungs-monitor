@@ -1,0 +1,20 @@
+[project]
+name = "flugaenderungs-monitor"
+version = "0.3.0"
+description = "Erkennt Flugplanänderungen, ordnet sie Buchungen zu und bereitet Kundeninformationen vor."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Jens George" }]
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP042"]  # (str, Enum) bewusst für Pydantic-/JSON-Kompatibilität
