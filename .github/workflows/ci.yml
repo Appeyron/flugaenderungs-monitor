@@ -1,0 +1,33 @@
+# Continuous Integration: jede Änderung wird automatisch geprüft (ITIL: Service Validation & Testing)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Abhängigkeiten installieren
+        run: pip install -r requirements-dev.txt
+      - name: Code-Qualität (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests (pytest)
+        run: pytest
+      - name: Smoke-Test (App starten, /health prüfen)
+        run: |
+          uvicorn app.main:app --port 8000 &
+          sleep 3
+          curl --fail http://localhost:8000/health

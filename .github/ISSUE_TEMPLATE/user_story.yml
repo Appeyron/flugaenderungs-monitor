@@ -1,0 +1,24 @@
+name: "📝 User Story"
+description: Anforderung aus Sicht eines Fachbereichs.
+title: "[US] "
+labels: ["story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      value: "Als <Rolle> möchte ich <Funktion>, damit <Nutzen>."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Akzeptanzkriterien
+      placeholder: "- Gegeben ... wenn ... dann ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorität (MoSCoW)
+      options: ["Must", "Should", "Could", "Won't (this time)"]

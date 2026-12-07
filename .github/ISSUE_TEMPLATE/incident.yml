@@ -1,0 +1,41 @@
+name: "🚨 Störung (Incident)"
+description: Der Dienst funktioniert nicht wie erwartet – Ziel ist die schnelle Wiederherstellung.
+title: "[INC] "
+labels: ["incident"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte vorher das Runbook prüfen: `docs/05-betrieb/runbook.md`.
+        Reaktionszeiten je Priorität stehen in `docs/02-planung/sla.md`.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorität
+      options:
+        - "P1 – Dienst ausgefallen, keine Kundeninformation möglich"
+        - "P2 – Teilfunktion gestört (z. B. KI-Entwürfe, einzelne Meldungen)"
+        - "P3 – Geringe Auswirkung / Schönheitsfehler"
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Was ist passiert?
+      placeholder: "Seit 08:10 Uhr kommen keine neuen Entwürfe an, /health liefert 503 ..."
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Auswirkung
+      placeholder: "Betroffene Buchungen/Marken, Anzahl Kunden, Service-Team blockiert?"
+  - type: input
+    id: version
+    attributes:
+      label: Version (aus /health)
+      placeholder: "0.3.0"
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround (falls vorhanden)

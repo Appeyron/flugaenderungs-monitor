@@ -1,0 +1,38 @@
+# Release Management: ein Git-Tag v*.*.* erzeugt nach erfolgreichen Tests ein GitHub-Release
+# mit den passenden Einträgen aus CHANGELOG.md (ITIL: Release & Deployment Management)
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+      - name: Versionsnummer prüfen (Tag == app.__version__)
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          APP=$(python -c "import app; print(app.__version__)")
+          echo "Tag: $TAG / App: $APP"
+          test "$TAG" = "$APP"
+      - name: Release-Notes aus CHANGELOG ziehen
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk "/^## \[$VERSION\]/{flag=1;next}/^## \[/{flag=0}flag" CHANGELOG.md > release-notes.md
+          cat release-notes.md
+      - name: Paket bauen
+        run: git archive --format=zip -o "flugaenderungs-monitor-${GITHUB_REF_NAME}.zip" HEAD
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: flugaenderungs-monitor-*.zip

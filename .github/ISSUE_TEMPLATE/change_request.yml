@@ -1,0 +1,38 @@
+name: "🔁 Änderungsantrag (RFC)"
+description: Fachliche oder technische Änderung beantragen – wird vor Umsetzung bewertet und freigegeben.
+title: "[RFC] "
+labels: ["change"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Art der Änderung
+      options:
+        - "Standard (vorab genehmigt, geringes Risiko, z. B. Textvorlage anpassen)"
+        - "Normal (Bewertung und Freigabe nötig)"
+        - "Notfall (zur Behebung einer P1-Störung)"
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Anlass und Nutzen
+      placeholder: "Produkt möchte Schwelle für 'erheblich' auf 4 Std. senken, weil ..."
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risiko und Auswirkung
+      placeholder: "Mehr Entwürfe für den Service, Kapazität prüfen ..."
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Rückfallplan (Rollback)
+      placeholder: "Vorheriges Release-Tag deployen, Konfiguration zurücksetzen"
+    validations:
+      required: true
+  - type: input
+    id: approver
+    attributes:
+      label: Freigabe durch (Fachbereich / IT)

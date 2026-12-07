@@ -1,0 +1,27 @@
+name: "🔍 Problem (Ursachenanalyse)"
+description: Wiederkehrende oder schwere Störungen dauerhaft beheben.
+title: "[PRB] "
+labels: ["problem"]
+body:
+  - type: input
+    id: incidents
+    attributes:
+      label: Zugehörige Störungen
+      placeholder: "#12, #15"
+    validations:
+      required: true
+  - type: textarea
+    id: root_cause
+    attributes:
+      label: Vermutete Ursache (Root Cause)
+      description: Methode z. B. 5-Why
+  - type: textarea
+    id: known_error
+    attributes:
+      label: Known Error / Workaround
+      description: Wird nach Bestätigung ins Runbook übernommen.
+  - type: textarea
+    id: fix
+    attributes:
+      label: Dauerhafte Lösung
+      description: Führt zu einem Änderungsantrag (RFC).
